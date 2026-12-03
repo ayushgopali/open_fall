@@ -693,37 +693,41 @@
     Sound.boom(power);
   }
 
-  // ---------- work: stacked project screens ----------
+  // ---------- work: uncluttered project screens ----------
   function updateWork() {
     const L = layout.work;
     if (S.y + S.H < L.top || S.y > L.top + L.h) return;
     const w = clamp((S.y - L.top) / (L.h - S.H));
     const n = screens.length;
-    const k = norm(w, 0, 0.88) * (n - 1);
+    const k = norm(w, 0.04, 0.92) * (n - 1);
     S.workCase = Math.round(k);
     screens.forEach((sc, i) => {
       const d = k - i;
-      if (d < -1 || d > 2.4) {
-        if (sc.vis) { sc.el.style.visibility = 'hidden'; sc.vis = false; }
+      if (d < -0.98 || d > 0.92) {
+        if (sc.vis) { sc.el.style.visibility = 'hidden'; sc.el.style.opacity = '0'; sc.vis = false; }
         return;
       }
       if (!sc.vis) { sc.el.style.visibility = 'visible'; sc.vis = true; }
-      let ty = 0, tz = 0, rx = 0, rz = 0, dim = 0;
+      let ty = 0, tz = 0, rx = 0, rz = 0, dim = 0, op = 1;
       const side = i % 2 ? 1 : -1;
       if (d < 0) {
         const e = easeOut(d + 1);
-        ty = (1 - e) * 115; rx = (1 - e) * 24; rz = (1 - e) * 7 * side;
+        ty = (1 - e) * 105; rx = (1 - e) * 16; rz = (1 - e) * 4 * side;
+        op = sstep(-0.98, -0.25, d);
       } else {
         const r = d;
-        tz = -r * 420; ty = -r * 6; rz = -r * 2.6 * side; rx = r * 5;
-        dim = Math.min(r, 1.4) * 0.6;
+        tz = -r * 460; ty = -r * 8; rz = -r * 1.8 * side; rx = r * 4;
+        dim = Math.min(r, 1) * 0.85;
+        op = 1 - sstep(0.18, 0.88, r);
       }
+      sc.el.style.opacity = f2(op);
+      sc.el.style.pointerEvents = Math.abs(d) < 0.45 ? 'auto' : 'none';
       sc.el.style.transform = `translate3d(0,${f2(ty)}%,${f1(tz)}px) rotateX(${f2(rx)}deg) rotateZ(${f2(rz)}deg)`;
       sc.el.style.setProperty('--dim', f2(dim));
-      const local = clamp((d + 1) / 2.4);
-      sc.title.style.transform = `translate3d(${f2(lerp(4, -42, local))}%,0,0) skewX(${f2(clamp(-S.vel * 0.12, -12, 12))}deg)`;
+      const local = clamp((d + 1) / 2);
+      sc.title.style.transform = `translate3d(${f2(lerp(4, -32, local))}%,0,0) skewX(${f2(clamp(-S.vel * 0.08, -8, 8))}deg)`;
       // Keep the inner code snippet upright with a subtle tilt while the outer tech ring orbits
-      sc.face.style.transform = `rotate(${f1(Math.sin(S.y * 0.002 + i) * 3.5)}deg)`;
+      sc.face.style.transform = `rotate(${f1(Math.sin(S.y * 0.002 + i) * 3)}deg)`;
       sc.ring.style.transform = `rotate(${f1(-S.y * 0.05)}deg)`;
     });
   }
@@ -804,7 +808,7 @@
   }
 
   // ---------- HUD + progressive scroll font scale ----------
-  const CHAPTERS = ['Init', 'Build', 'Tech debt', 'Code', 'Projects', 'Selected code', 'About', 'Stack', 'Deploy', 'Contact'];
+  const CHAPTERS = ['Init', 'Build', 'Tech debt', 'Code', 'Index', 'Projects', 'About', 'Skills', 'Deploy', 'Contact'];
   const hudState = { ch: -1, read: '', bar: -1 };
   const fmtAlt = (v) => Math.round(v).toLocaleString('en-US').replace(/,/g, ' ');
   function updateHud() {
@@ -837,8 +841,8 @@
     let read;
     if (ch <= 1) read = `Stack ${fmtAlt(lerp(12400, 0, clamp(p / CUT)))} kb`;
     else if (ch <= 3) read = 'Runtime';
-    else if (ch === 4) read = 'Repo index';
-    else if (ch === 5) read = `Repo ${(S.workCase || 0) + 1} of 4`;
+    else if (ch === 4) read = 'Project index';
+    else if (ch === 5) read = `Project ${(S.workCase || 0) + 1} of ${screens.length}`;
     else read = `${Math.round(pct * 100)}% scrolled`;
     if (read !== hudState.read) { hudState.read = read; hudRead.textContent = read; }
     const b = Math.round(pct * 1000);
@@ -1032,7 +1036,7 @@
     if (key.startsWith('case:')) {
       const L = layout.work;
       const i = +key.slice(5);
-      return L.top + (i / (screens.length - 1)) * 0.88 * (L.h - S.H);
+      return L.top + (0.04 + (i / (screens.length - 1)) * 0.88) * (L.h - S.H);
     }
     if (key === 'contact') return document.documentElement.scrollHeight - S.H;
     return layout[key] ? layout[key].top : 0;

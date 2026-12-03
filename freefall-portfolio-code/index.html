@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ayush Gopali — Software Developer</title>
-<meta name="description" content="Ayush Gopali — software developer and systems engineer building distributed backends, developer tools, and fast web interfaces.">
+<meta name="description" content="Ayush Gopali — software developer building full-stack web applications, data-driven portals, and developer tools.">
 <meta name="theme-color" content="#05070a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,10 +39,10 @@
   <ol class="menu-list">
     <li><a href="#top" data-jump="story:0" data-code="const init = () => deploy({ zeroDowntime: true });" data-tag="01 // BOOT"><span>Init &amp; Drop</span></a></li>
     <li><a href="#top" data-jump="story:.53" data-code="git rebase --onto main legacy/spaghetti-v1" data-tag="02 // DEBUG"><span>Tech Debt</span></a></li>
-    <li><a href="#top" data-jump="story:.77" data-code="cargo test --release // 142 passed, 0 failed" data-tag="03 // SHIP"><span>Clean Build</span></a></li>
-    <li><a href="#work" data-jump="work" data-code="select * from projects order by throughput desc;" data-tag="04 // REPOS"><span>Selected Code</span></a></li>
-    <li><a href="#about" data-jump="about" data-code="type Engineer = { stack: 'TS' | 'Go' | 'Rust'; focus: 'systems' };" data-tag="05 // README"><span>About</span></a></li>
-    <li><a href="#services" data-jump="services" data-code="docker compose up -d api worker postgres redis" data-tag="06 // STACK"><span>Capabilities</span></a></li>
+    <li><a href="#top" data-jump="story:.77" data-code="npm test -- --coverage // all suites passed" data-tag="03 // SHIP"><span>Clean Build</span></a></li>
+    <li><a href="#work" data-jump="work" data-code="const projects = ['EduTrack', 'Weather Monitor', 'PulseQueue', 'TraceForge'];" data-tag="04 // PROJECTS"><span>Projects</span></a></li>
+    <li><a href="#about" data-jump="about" data-code="type Developer = { languages: ['C', 'Python', 'Java', 'JS'], db: 'MongoDB' };" data-tag="05 // README"><span>About</span></a></li>
+    <li><a href="#services" data-jump="services" data-code="const skills = { lang: ['C','Python','Java','JS'], tools: ['VSCode','Jupyter'] };" data-tag="06 // SKILLS"><span>Skills</span></a></li>
     <li><a href="#portal" data-jump="portal" data-code="ssh deploy@prod.ayushgopali.dev -p 22" data-tag="07 // PORTAL"><span>Deploy</span></a></li>
     <li><a href="#contact" data-jump="contact" data-code="curl -X POST https://ayushgopali.dev/ping" data-tag="08 // PING"><span>Contact</span></a></li>
   </ol>
@@ -66,7 +66,7 @@
 
 <main id="top">
 
-  <!-- ============ STORY: init → compile → tech debt → code → index ============ -->
+  <!-- ============ STORY: init → build → tech debt → code → index ============ -->
   <section class="story" id="story" aria-label="Developer scroll story">
     <div class="stage">
       <div class="stage-inner">
@@ -80,53 +80,33 @@
         <div class="vignette" aria-hidden="true"></div>
 
         <div class="index-tiles" id="tiles">
-          <button class="tile tile--code" data-go="0" data-cursor="Inspect" data-x="-.30" data-y="-.25" data-s=".24" data-ar="1.25" data-z="-120" data-d="0">
-            <span class="tile-lang">GO · REDIS</span>
-            <code>func Dispatch(ctx context.Context, job Job) error</code>
-            <span class="tile-cap">PulseQueue — 85k jobs/s</span>
+          <button class="tile tile--code" data-go="0" data-cursor="Inspect" data-x="-.33" data-y="-.26" data-s=".23" data-ar="1.3" data-z="-100" data-d="0">
+            <span class="tile-lang">NODE · EXPRESS · MONGODB</span>
+            <code>app.use('/portal', roleGuard(['admin', 'student']));</code>
+            <span class="tile-cap">EduTrack — June 2026</span>
           </button>
-          <button class="tile tile--code" data-go="0" data-cursor="Inspect" data-x=".30" data-y="-.26" data-s=".18" data-ar=".86" data-z="-60" data-d=".08">
-            <span class="tile-lang">GRPC · PROTO</span>
-            <code>rpc Enqueue(BatchReq) returns (Ack)</code>
-            <span class="tile-cap">Worker pool &amp; DLQ</span>
+          <button class="tile tile--code is-iris" data-go="1" data-cursor="Inspect" data-x=".33" data-y="-.25" data-s=".22" data-ar="1.25" data-z="-80" data-d=".08">
+            <span class="tile-lang">HTML · CSS · JAVASCRIPT</span>
+            <code>fetch(`${API}?q=${city}&amp;appid=${KEY}`)</code>
+            <span class="tile-cap">Weather Monitoring — 2025–2026</span>
           </button>
-          <button class="tile tile--code is-iris" data-go="3" data-cursor="Inspect" data-x="-.33" data-y=".18" data-s=".15" data-ar="1.1" data-z="40" data-d=".18">
-            <span class="tile-lang">WS · DOCKER</span>
-            <code>pty.spawn('/bin/sh', { cols: 120 })</code>
-            <span class="tile-cap">EdgeShell IDE</span>
+          <button class="tile tile--code is-mono" data-go="2" data-cursor="Inspect" data-x="-.35" data-y=".22" data-s=".20" data-ar="1.2" data-z="-40" data-d=".16">
+            <span class="tile-lang">GO · REDIS · GRPC</span>
+            <code>stream.XAdd(ctx, job) // 85k jobs/sec</code>
+            <span class="tile-cap">PulseQueue — Distributed Queue</span>
           </button>
-          <button class="tile tile--code" data-go="1" data-cursor="Inspect" data-x=".31" data-y=".19" data-s=".20" data-ar="1.05" data-z="-20" data-d=".12">
-            <span class="tile-lang">RUST · WASM</span>
-            <code>#[inline(always)] fn parse_span(buf: &amp;[u8])</code>
-            <span class="tile-cap">TraceForge profiler</span>
+          <button class="tile tile--code" data-go="3" data-cursor="Inspect" data-x=".34" data-y=".23" data-s=".20" data-ar="1.2" data-z="-60" data-d=".22">
+            <span class="tile-lang">RUST · WASM · CLICKHOUSE</span>
+            <code>pub fn fold_flamegraph(spans: &amp;[Span])</code>
+            <span class="tile-cap">TraceForge — Trace Profiler</span>
           </button>
-          <button class="tile tile--gen gen-sun" data-go="about" data-cursor="Read" data-x="-.07" data-y="-.43" data-s=".13" data-ar="1.35" data-z="-260" data-d=".26">
+          <button class="tile tile--gen gen-sun" data-go="about" data-cursor="Read" data-x="-.08" data-y="-.43" data-s=".14" data-ar="1.35" data-z="-240" data-d=".28">
             <b>&lt;/&gt;</b>
-            <span class="tile-cap">Engineering bio</span>
+            <span class="tile-cap">Developer Bio</span>
           </button>
-          <button class="tile tile--code is-mono" data-go="2" data-cursor="Inspect" data-x=".06" data-y=".43" data-s=".16" data-ar="1.15" data-z="-200" data-d=".3">
-            <span class="tile-lang">TS · POSTGRES</span>
-            <code>ALTER TABLE users ADD COLUMN role text;</code>
-            <span class="tile-cap">SchemaSync CLI</span>
-          </button>
-          <button class="tile tile--code is-mono" data-go="2" data-cursor="Inspect" data-x="-.46" data-y="-.02" data-s=".16" data-ar=".85" data-z="-320" data-d=".22">
-            <span class="tile-lang">AST · DIFF</span>
-            <code>schema.diff(local, prod).verify()</code>
-            <span class="tile-cap">Zero-lock migrations</span>
-          </button>
-          <button class="tile tile--code is-iris" data-go="3" data-cursor="Inspect" data-x=".47" data-y="-.03" data-s=".15" data-ar=".82" data-z="-280" data-d=".34">
-            <span class="tile-lang">CRDT · SYNC</span>
-            <code>doc.applyUpdate(delta, origin)</code>
-            <span class="tile-cap">EdgeShell, collab</span>
-          </button>
-          <button class="tile tile--gen gen-type" data-go="services" data-cursor="Stack" data-x="-.20" data-y=".41" data-s=".12" data-ar=".9" data-z="-160" data-d=".38">
-            <b>0xFF</b>
-            <span class="tile-cap">Core stack &amp; APIs</span>
-          </button>
-          <button class="tile tile--code is-iris" data-go="1" data-cursor="Inspect" data-x=".19" data-y="-.42" data-s=".14" data-ar="1.15" data-z="-220" data-d=".42">
-            <span class="tile-lang">CLICKHOUSE</span>
-            <code>SELECT p99(duration_us) FROM spans</code>
-            <span class="tile-cap">TraceForge telemetry</span>
+          <button class="tile tile--gen gen-type" data-go="services" data-cursor="Skills" data-x=".09" data-y=".43" data-s=".14" data-ar="1.35" data-z="-200" data-d=".34">
+            <b>SKILLS</b>
+            <span class="tile-cap">C · Python · Java · JS</span>
           </button>
         </div>
 
@@ -138,8 +118,8 @@
 
         <div class="hero" id="hero">
           <div class="hero-intro">
-            <span class="code-comment">// software developer &amp; systems engineer</span>
-            <p>Building distributed backends, developer CLIs, and interfaces engineered for sub-frame speed.</p>
+            <span class="code-comment">// software developer &amp; full-stack engineer</span>
+            <p>Building full-stack web applications, data-driven portals, and resilient software systems.</p>
           </div>
           <h1 class="hero-name" aria-label="Ayush Gopali"><span class="hn">A</span><span class="hn">Y</span><span class="hn">U</span><span class="hn">S</span><span class="hn">H</span><span class="hn sp"> </span><span class="hn">G</span><span class="hn">O</span><span class="hn">P</span><span class="hn">A</span><span class="hn">L</span><span class="hn">I</span></h1>
           <div class="hero-foot">
@@ -154,95 +134,178 @@
     </div>
   </section>
 
-  <!-- ============ SELECTED WORK ============ -->
+  <!-- ============ SELECTED PROJECTS ============ -->
   <section class="work" id="work" aria-label="Selected software projects">
     <div class="work-stage">
       <article class="screen" style="--c:var(--molten)">
-        <header class="screen-bar"><span>Selected code</span><span>PulseQueue</span><span>Repo 1 of 4</span></header>
+        <header class="screen-bar">
+          <span>Projects</span>
+          <span>EduTrack | Full-stack Web Development</span>
+          <span>Project 1 of 4</span>
+        </header>
+        <div class="screen-title" aria-hidden="true"><span>EduTrack&nbsp; EduTrack&nbsp; EduTrack&nbsp;</span></div>
+
+        <div class="screen-layout">
+          <div class="screen-content">
+            <div class="screen-badge">Full-stack Web Development · June 2026</div>
+            <h3 class="screen-heading">EduTrack</h3>
+            <ul class="screen-bullets">
+              <li>Developed a full stack student management system using <strong>Node.js</strong>, <strong>Express</strong>, <strong>MongoDB</strong> and <strong>JavaScript</strong>.</li>
+              <li>Built a role based architecture allowing administrators to manage records and students to access a personalized portal for real-time grades and attendance.</li>
+              <li>Integrated data visualization tools to present institutional analytics, reducing administrative overhead by <strong>15%</strong>.</li>
+            </ul>
+            <dl class="screen-specs">
+              <dt>Stack</dt><dd>Node.js, Express, MongoDB, JavaScript</dd>
+              <dt>Focus</dt><dd>RBAC Portal &amp; Institutional Analytics</dd>
+              <dt>Impact</dt><dd>-15% administrative overhead · June 2026</dd>
+            </dl>
+            <div class="screen-actions">
+              <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss this project</a>
+            </div>
+          </div>
+
+          <div class="screen-visual">
+            <div class="disc">
+              <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring0" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring0" textLength="548" lengthAdjust="spacing">EduTrack — Node.js, Express, MongoDB, JavaScript — Role-Based Student Portal —</textPath></text></svg>
+              <div class="disc-face">
+                <pre class="disc-code"><code><span class="tok-k">router</span>.<span class="tok-f">get</span>(<span class="tok-s">'/portal/grades'</span>,
+  <span class="tok-f">requireRole</span>(<span class="tok-s">'student'</span>),
+  <span class="tok-k">async</span> (req, res) =&gt; {
+    <span class="tok-k">const</span> data = <span class="tok-k">await</span> Record.<span class="tok-f">findById</span>(req.user.id);
+    res.<span class="tok-f">json</span>(data);
+  });</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen" style="--c:var(--ember)">
+        <header class="screen-bar">
+          <span>Projects</span>
+          <span>Weather Monitoring Website</span>
+          <span>Project 2 of 4</span>
+        </header>
+        <div class="screen-title" aria-hidden="true"><span>Weather&nbsp; Weather&nbsp; Weather&nbsp;</span></div>
+
+        <div class="screen-layout">
+          <div class="screen-content">
+            <div class="screen-badge">Frontend &amp; API Integration · 2025–2026</div>
+            <h3 class="screen-heading">Weather Monitoring Website</h3>
+            <ul class="screen-bullets">
+              <li>Developed a responsive weather web application using <strong>HTML</strong>, <strong>CSS</strong>, and <strong>JavaScript</strong> that provides real-time weather updates for any location.</li>
+              <li>Implemented API key-based authentication to securely fetch data from external weather services.</li>
+              <li>Increased the accuracy by <strong>5%</strong>.</li>
+            </ul>
+            <dl class="screen-specs">
+              <dt>Stack</dt><dd>HTML, CSS, JavaScript, Weather REST API</dd>
+              <dt>Security</dt><dd>API key-based request authentication</dd>
+              <dt>Impact</dt><dd>+5% forecast accuracy · 2025–2026</dd>
+            </dl>
+            <div class="screen-actions">
+              <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss this project</a>
+            </div>
+          </div>
+
+          <div class="screen-visual">
+            <div class="disc">
+              <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring1" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring1" textLength="548" lengthAdjust="spacing">Weather Monitoring — HTML, CSS, JavaScript, REST API — Real-Time Telemetry —</textPath></text></svg>
+              <div class="disc-face">
+                <pre class="disc-code"><code><span class="tok-k">async function</span> <span class="tok-f">fetchWeather</span>(city) {
+  <span class="tok-k">const</span> res = <span class="tok-k">await</span> <span class="tok-f">fetch</span>(
+    <span class="tok-s">`${ENDPOINT}?q=${city}&amp;units=metric`</span>,
+    { headers: { <span class="tok-s">'X-API-Key'</span>: API_KEY } }
+  );
+  <span class="tok-k">return</span> res.<span class="tok-f">json</span>();
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen" style="--c:var(--iris)">
+        <header class="screen-bar">
+          <span>Projects</span>
+          <span>PulseQueue</span>
+          <span>Project 3 of 4</span>
+        </header>
         <div class="screen-title" aria-hidden="true"><span>PulseQueue&nbsp; PulseQueue&nbsp; PulseQueue&nbsp;</span></div>
-        <div class="disc">
-          <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring0" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring0" textLength="548" lengthAdjust="spacing">PulseQueue — Go, Redis Streams, gRPC, Prometheus — 85k jobs/sec —</textPath></text></svg>
-          <div class="disc-face">
-            <pre class="disc-code"><code><span class="tok-k">func</span> <span class="tok-f">Dispatch</span>(ctx Context, j Job) {
+
+        <div class="screen-layout">
+          <div class="screen-content">
+            <div class="screen-badge">Distributed Backend · 2026</div>
+            <h3 class="screen-heading">PulseQueue</h3>
+            <ul class="screen-bullets">
+              <li>Engineered a distributed job and webhook queue engine capable of sustaining 85k+ dispatches/sec.</li>
+              <li>Implemented idempotent retries with exponential backoff and dead-letter queue replay.</li>
+              <li>Instrumented worker latency and queue depth with real-time Prometheus metrics.</li>
+            </ul>
+            <dl class="screen-specs">
+              <dt>Stack</dt><dd>Go, Redis Streams, gRPC, Docker</dd>
+              <dt>Scale</dt><dd>85k msg/s · &lt;4ms p99 latency</dd>
+            </dl>
+            <div class="screen-actions">
+              <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss this project</a>
+            </div>
+          </div>
+
+          <div class="screen-visual">
+            <div class="disc">
+              <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring2" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring2" textLength="548" lengthAdjust="spacing">PulseQueue — Go, Redis Streams, gRPC, Prometheus — 85k jobs/sec —</textPath></text></svg>
+              <div class="disc-face">
+                <pre class="disc-code"><code><span class="tok-k">func</span> <span class="tok-f">Dispatch</span>(ctx Context, j Job) {
   <span class="tok-k">if</span> err := stream.<span class="tok-f">XAdd</span>(ctx, j); err != <span class="tok-n">nil</span> {
     dlq.<span class="tok-f">RetryWithBackoff</span>(j)
   }
   metrics.<span class="tok-f">Observe</span>(latency.Microseconds())
 }</code></pre>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="screen-meta">
-          <h3>PulseQueue</h3>
-          <p>A distributed job &amp; webhook queue engine written in Go. Sustains 85k+ dispatches/sec on Redis Streams with idempotent retries, dead-letter replay, and Prometheus metrics.</p>
-          <dl><dt>Stack</dt><dd>Go, Redis Streams, gRPC, Docker</dd><dt>Scale</dt><dd>85k msg/s · &lt;4ms p99 · 2026</dd></dl>
-        </div>
-        <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss architecture</a>
-        <span class="screen-mark" aria-hidden="true">v2.4.0</span>
       </article>
 
-      <article class="screen" style="--c:var(--ember)">
-        <header class="screen-bar"><span>Selected code</span><span>TraceForge</span><span>Repo 2 of 4</span></header>
+      <article class="screen" style="--c:var(--bone)">
+        <header class="screen-bar">
+          <span>Projects</span>
+          <span>TraceForge</span>
+          <span>Project 4 of 4</span>
+        </header>
         <div class="screen-title" aria-hidden="true"><span>TraceForge&nbsp; TraceForge&nbsp; TraceForge&nbsp;</span></div>
-        <div class="disc">
-          <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring1" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring1" textLength="548" lengthAdjust="spacing">TraceForge — Rust, WebAssembly, ClickHouse, TypeScript — OTel profiler —</textPath></text></svg>
-          <div class="disc-face">
-            <pre class="disc-code"><code><span class="tok-k">#[wasm_bindgen]</span>
+
+        <div class="screen-layout">
+          <div class="screen-content">
+            <div class="screen-badge">Observability &amp; Tooling · 2025</div>
+            <h3 class="screen-heading">TraceForge</h3>
+            <ul class="screen-bullets">
+              <li>Built a real-time distributed trace profiler and flamegraph viewer backed by ClickHouse.</li>
+              <li>Used a zero-allocation Rust span parser compiled to WebAssembly for smooth 60fps canvas rendering.</li>
+              <li>Delivered sub-50ms filtering queries across millions of OpenTelemetry spans.</li>
+            </ul>
+            <dl class="screen-specs">
+              <dt>Stack</dt><dd>Rust, WebAssembly, ClickHouse, JavaScript</dd>
+              <dt>Perf</dt><dd>1.2M spans/s · 42ms query time</dd>
+            </dl>
+            <div class="screen-actions">
+              <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss this project</a>
+            </div>
+          </div>
+
+          <div class="screen-visual">
+            <div class="disc">
+              <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring3" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring3" textLength="548" lengthAdjust="spacing">TraceForge — Rust, WebAssembly, ClickHouse, JS — OTel Profiler —</textPath></text></svg>
+              <div class="disc-face">
+                <pre class="disc-code"><code><span class="tok-k">#[wasm_bindgen]</span>
 <span class="tok-k">pub fn</span> <span class="tok-f">fold_flamegraph</span>(spans: &amp;[Span]) -&gt; Vec&lt;Node&gt; {
   spans.<span class="tok-f">par_iter</span>()
     .<span class="tok-f">filter</span>(|s| s.duration_us &gt; <span class="tok-n">250</span>)
     .<span class="tok-f">collect_tree</span>()
 }</code></pre>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="screen-meta">
-          <h3>TraceForge</h3>
-          <p>Real-time OpenTelemetry trace profiler and flamegraph engine. Uses a zero-allocation Rust ingestion collector backed by ClickHouse and a 60fps WebAssembly canvas UI.</p>
-          <dl><dt>Stack</dt><dd>Rust, WebAssembly, ClickHouse, TS</dd><dt>Perf</dt><dd>1.2M spans/s · 42ms query · 2025</dd></dl>
-        </div>
-        <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss architecture</a>
-        <span class="screen-mark" aria-hidden="true">v1.9.2</span>
-      </article>
-
-      <article class="screen" style="--c:var(--bone)">
-        <header class="screen-bar"><span>Selected code</span><span>SchemaSync</span><span>Repo 3 of 4</span></header>
-        <div class="screen-title" aria-hidden="true"><span>SchemaSync&nbsp; SchemaSync&nbsp; SchemaSync&nbsp;</span></div>
-        <div class="disc is-mono">
-          <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring2" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring2" textLength="548" lengthAdjust="spacing">SchemaSync — TypeScript, PostgreSQL AST, Node.js CLI — zero-lock DDL —</textPath></text></svg>
-          <div class="disc-face">
-            <pre class="disc-code"><code><span class="tok-k">const</span> plan = <span class="tok-k">await</span> <span class="tok-f">diffAst</span>(localSql, prodCatalog);
-<span class="tok-k">for</span> (<span class="tok-k">const</span> step <span class="tok-k">of</span> plan.steps) {
-  <span class="tok-f">assertNoTableLock</span>(step);
-  <span class="tok-k">await</span> db.<span class="tok-f">tx</span>(step.concurrentSql);
-}</code></pre>
-          </div>
-        </div>
-        <div class="screen-meta">
-          <h3>SchemaSync</h3>
-          <p>A declarative PostgreSQL migration CLI that parses SQL into an AST, detects destructive table locks in CI pull requests, and generates safe expand-and-contract rollouts.</p>
-          <dl><dt>Stack</dt><dd>TypeScript, PostgreSQL, Node.js, GitHub Actions</dd><dt>Impact</dt><dd>Zero lockouts · 100% CI drift check · 2025</dd></dl>
-        </div>
-        <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss architecture</a>
-        <span class="screen-mark" aria-hidden="true">v3.1.0</span>
-      </article>
-
-      <article class="screen" style="--c:var(--iris)">
-        <header class="screen-bar"><span>Selected code</span><span>EdgeShell</span><span>Repo 4 of 4</span></header>
-        <div class="screen-title" aria-hidden="true"><span>EdgeShell&nbsp; EdgeShell&nbsp; EdgeShell&nbsp;</span></div>
-        <div class="disc">
-          <svg class="disc-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring3" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs><text><textPath href="#ring3" textLength="548" lengthAdjust="spacing">EdgeShell — Next.js, WebSockets, Docker, CRDTs — cloud sandbox IDE —</textPath></text></svg>
-          <div class="disc-face">
-            <pre class="disc-code"><code><span class="tok-k">const</span> pod = <span class="tok-k">await</span> sandbox.<span class="tok-f">boot</span>({ image: <span class="tok-s">'node:22-alpine'</span> });
-ws.<span class="tok-f">pipe</span>(pod.<span class="tok-f">attachPty</span>({ cols: <span class="tok-n">120</span>, rows: <span class="tok-n">36</span> }));
-crdt.<span class="tok-f">sync</span>(editorBuffer, peers);</code></pre>
-          </div>
-        </div>
-        <div class="screen-meta">
-          <h3>EdgeShell</h3>
-          <p>Browser-native collaborative IDE and ephemeral terminal. Provisions isolated Docker sandboxes in under 800ms with CRDT multi-cursor editing and low-latency WebSocket PTY streams.</p>
-          <dl><dt>Stack</dt><dd>Next.js, TypeScript, Docker, WebSockets</dd><dt>Speed</dt><dd>&lt;800ms cold boot · 18ms PTY RTT · 2024</dd></dl>
-        </div>
-        <a class="screen-cta magnet" href="#contact" data-jump="contact" data-cursor="Discuss">Discuss architecture</a>
-        <span class="screen-mark" aria-hidden="true">v1.5.4</span>
       </article>
     </div>
   </section>
@@ -251,29 +314,56 @@ crdt.<span class="tok-f">sync</span>(editorBuffer, peers);</code></pre>
   <section class="about" id="about" aria-label="About">
     <p class="manifesto" id="manifesto">I engineer software for the second traffic spikes, when leaky abstractions fail and only clean architecture holds. Fast backends, crisp UIs, and developer tools built to survive production.</p>
     <div class="about-cols">
-      <p>Writing production code across TypeScript, Go, Rust, and Python—focused on distributed systems, clean APIs, automated testing, and interfaces that respond in a single frame.</p>
-      <p>From PostgreSQL schema modeling and Docker pipelines to custom Canvas renderers, I turn complex requirements into observable, maintainable software. Open to full-stack &amp; systems roles.</p>
+      <p>Writing code across C, Python, Java, and JavaScript—building full-stack web apps with HTML, CSS, Node.js, Express, and MongoDB while optimizing workflows in VSCode and Jupyter Notebook.</p>
+      <p>Combining strong fundamentals in algorithms and data visualization with practical communication, problem solving, and time management to ship reliable software on schedule.</p>
     </div>
   </section>
 
-  <div class="marquee" aria-label="Core tech stack">
-    <div class="marquee-row" data-dir="-1"><div class="marquee-track"><span>TypeScript</span><span class="o">Golang</span><span>Rust</span><span class="o">PostgreSQL</span><span>Docker</span><span class="o">GraphQL</span></div></div>
-    <div class="marquee-row" data-dir="1"><div class="marquee-track"><span class="o">Next.js</span><span>Node.js</span><span class="o">Redis</span><span>Kubernetes</span><span class="o">Linux</span><span>WebAssembly</span></div></div>
+  <div class="marquee" aria-label="Technical skills marquee">
+    <div class="marquee-row" data-dir="-1"><div class="marquee-track"><span>C</span><span class="o">Python</span><span>Java</span><span class="o">JavaScript</span><span>HTML</span><span class="o">CSS</span><span>MongoDB</span></div></div>
+    <div class="marquee-row" data-dir="1"><div class="marquee-track"><span class="o">Node.js</span><span>Express</span><span class="o">VSCode</span><span>Jupyter Notebook</span><span class="o">Problem Solving</span><span>Git</span></div></div>
   </div>
 
-  <!-- ============ SERVICES / CAPABILITIES ============ -->
-  <section class="services" id="services" aria-label="Engineering capabilities">
-    <h2 class="services-head">// what I build &amp; ship</h2>
+  <!-- ============ SKILLS ============ -->
+  <section class="services" id="services" aria-label="Skills">
+    <h2 class="services-head">// technical &amp; soft skills</h2>
     <ul class="svc-list">
-      <li class="svc" data-code="export async function createApp(cfg: AppConfig) {&#10;  return await hydrateRouter(cfg.routes, { ssr: true });&#10;}" data-tag="FULLSTACK // TS · REACT" data-cursor="Ask"><a href="#contact" data-jump="contact"><span class="svc-name">Full-Stack Web Apps</span><span class="svc-desc">End-to-end TypeScript, React, and Next.js applications engineered for fast load times, accessible DOM, and predictable state.</span></a></li>
-      <li class="svc" data-code="mux.Handle(&quot;POST /v1/events&quot;, rateLimit(auth(ingestHandler)))&#10;go workerPool.Consume(ctx, streamName)" data-tag="BACKEND // GO · GRPC" data-cursor="Ask"><a href="#contact" data-jump="contact"><span class="svc-name">Backend &amp; APIs</span><span class="svc-desc">High-throughput REST and gRPC services, message queues, caching layers, and fault-tolerant microservices built to scale.</span></a></li>
-      <li class="svc" data-code="$ openfall diff --env prod --check-locks&#10;[ok] 0 blocking DDL statements detected (14ms)" data-tag="TOOLING // CLI · SDK" data-cursor="Ask"><a href="#contact" data-jump="contact"><span class="svc-name">Developer Tooling</span><span class="svc-desc">Ergonomic CLIs, type-safe SDKs, AST code generators, and CI/CD pipelines that eliminate repetitive engineering toil.</span></a></li>
-      <li class="svc" data-code="CREATE INDEX CONCURRENTLY idx_spans_trace_ts&#10;ON telemetry.spans (trace_id, started_at DESC);" data-tag="DATA // POSTGRES · K8S" data-cursor="Ask"><a href="#contact" data-jump="contact"><span class="svc-name">Databases &amp; Infra</span><span class="svc-desc">PostgreSQL schema design, query-plan tuning, containerized Docker/K8s deployments, and OpenTelemetry observability.</span></a></li>
-      <li class="svc" data-code="requestAnimationFrame((t) =&gt; {&#10;  gpuPass.render(scene, camera, dt);&#10;});" data-tag="GRAPHICS // CANVAS · WASM" data-cursor="Ask"><a href="#contact" data-jump="contact"><span class="svc-name">Interactive UI &amp; Canvas</span><span class="svc-desc">60fps HTML5 Canvas, WebAssembly, and custom scroll-driven web experiences with clean architecture and zero bloat.</span></a></li>
+      <li class="svc" data-code="const languages = ['C', 'Python', 'Java', 'JavaScript'];&#10;// systems logic, OOP, scripting &amp; web runtime" data-tag="01 // LANGUAGES" data-cursor="Skills">
+        <a href="#contact" data-jump="contact">
+          <span class="svc-name">Programming Languages</span>
+          <span class="svc-pills">
+            <em>C</em><em>Python</em><em>Java</em><em>JavaScript</em>
+          </span>
+        </a>
+      </li>
+      <li class="svc" data-code="const webStack = ['HTML', 'CSS', 'MongoDB'];&#10;// responsive UI, REST APIs &amp; NoSQL persistence" data-tag="02 // WEB TECH" data-cursor="Skills">
+        <a href="#contact" data-jump="contact">
+          <span class="svc-name">Web Technologies</span>
+          <span class="svc-pills">
+            <em>HTML</em><em>CSS</em><em>MongoDB</em>
+          </span>
+        </a>
+      </li>
+      <li class="svc" data-code="const tools = ['VSCode', 'Jupyter Notebook'];&#10;// debugging, extensions, notebooks &amp; data analysis" data-tag="03 // TOOLS" data-cursor="Skills">
+        <a href="#contact" data-jump="contact">
+          <span class="svc-name">Technical Tools</span>
+          <span class="svc-pills">
+            <em>VSCode</em><em>Jupyter Notebook</em>
+          </span>
+        </a>
+      </li>
+      <li class="svc" data-code="const softSkills = [&#10;  'Communication', 'Group Discussion',&#10;  'Problem Solving', 'Time Management'&#10;];" data-tag="04 // SOFT SKILLS" data-cursor="Skills">
+        <a href="#contact" data-jump="contact">
+          <span class="svc-name">Soft Skills</span>
+          <span class="svc-pills">
+            <em>Communication</em><em>Group Discussion</em><em>Problem Solving</em><em>Time Management</em>
+          </span>
+        </a>
+      </li>
     </ul>
     <div class="svc-preview" aria-hidden="true">
       <div class="code-card code-card--compact">
-        <div class="code-card-bar"><i></i><i></i><i></i><span id="svcPreviewTag">FULLSTACK // TS</span></div>
+        <div class="code-card-bar"><i></i><i></i><i></i><span id="svcPreviewTag">01 // LANGUAGES</span></div>
         <pre><code id="svcPreviewCode"></code></pre>
       </div>
     </div>
@@ -301,7 +391,7 @@ crdt.<span class="tok-f">sync</span>(editorBuffer, peers);</code></pre>
   <!-- ============ CONTACT ============ -->
   <footer class="contact" id="contact">
     <p class="contact-kicker">// available for software engineering roles &amp; technical builds.</p>
-    <a class="contact-mail magnet" href="mailto:hello@ayushgopali.dev" data-cursor="Email">hello@ayushgopali.dev</a>
+    <a class="contact-mail magnet" href="mailto:gopaliayush0406@gmail.com" data-cursor="Email">gopaliayush0406@gmail.com</a>
     <div class="contact-grid">
       <ul class="contact-social">
         <li><a href="https://github.com/ayushgopali" target="_blank" rel="noopener noreferrer" data-cursor="GitHub">GitHub</a></li>
