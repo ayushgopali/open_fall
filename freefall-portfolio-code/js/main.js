@@ -1,6 +1,7 @@
-/* Freefall: scroll engine for the Arin Vale portfolio.
-   One requestAnimationFrame loop reads the scroll position and drives
-   both films, the 3D type world and every section after it. */
+/* Software Developer Freefall Portfolio — scroll engine.
+   One requestAnimationFrame loop reads scroll position and drives
+   the code canvases (or optional WebP frames), the 3D type world,
+   progressive scroll-based font scaling, and every section below. */
 (() => {
   'use strict';
 
@@ -32,13 +33,13 @@
   const S = {
     W: innerWidth, H: innerHeight, y: 0, vel: 0,
     mx: 0, my: 0, smx: 0, smy: 0, cx: innerWidth / 2, cy: innerHeight / 2,
-    t: 0, entered: false, lastP: 0,
+    t: 0, entered: false, lastP: 0, storyP: 0, fontScale: 1,
   };
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   scrollTo(0, 0);
 
-  // ---------- frame sequences ----------
+  // ---------- frame sequences (with procedural code-canvas fallback) ----------
   const FALL_N = 465;   // 15.5 s at 30 fps
   const PORTAL_N = 239; // 10 s at 24 fps
 
@@ -49,6 +50,7 @@
       this.imgs = new Array(count);
       this.ok = new Uint8Array(count);
       this.loaded = 0;
+      this.hasMedia = false;
       // Coarse-to-fine order, so scrubbing works before every frame has arrived
       const seen = new Uint8Array(count);
       this.order = [];
@@ -60,32 +62,56 @@
       for (const s of [4, 2, 1]) for (let i = 0; i < count; i += s) push(i);
     }
     load(conc, onTick) {
-      let next = 0;
       let gateDone = false;
       let resolveGate;
       const gateP = new Promise((r) => { resolveGate = r; });
-      const pump = () => {
-        if (next >= this.order.length) return;
-        const i = this.order[next++];
-        const img = new Image();
-        img.decoding = 'async';
-        const fin = (ok) => {
-          if (ok) { this.imgs[i] = img; this.ok[i] = 1; }
-          this.loaded++;
-          if (onTick) onTick(Math.min(1, this.loaded / this.gate));
-          if (!gateDone && this.loaded >= this.gate) { gateDone = true; resolveGate(); }
-          pump();
+
+      // Probe first frame; if media folder isn't present, animate boot progress cleanly without 404 spam
+      const probe = new Image();
+      probe.decoding = 'async';
+      probe.onload = () => {
+        this.hasMedia = true;
+        this.imgs[0] = probe;
+        this.ok[0] = 1;
+        this.loaded = 1;
+        if (onTick) onTick(Math.min(1, this.loaded / this.gate));
+        let next = 1;
+        const pump = () => {
+          if (next >= this.order.length) return;
+          const i = this.order[next++];
+          const img = new Image();
+          img.decoding = 'async';
+          const fin = (ok) => {
+            if (ok) { this.imgs[i] = img; this.ok[i] = 1; }
+            this.loaded++;
+            if (onTick) onTick(Math.min(1, this.loaded / this.gate));
+            if (!gateDone && this.loaded >= this.gate) { gateDone = true; resolveGate(); }
+            pump();
+          };
+          img.onload = () => { if (img.decode) img.decode().catch(() => {}); fin(true); };
+          img.onerror = () => fin(false);
+          img.src = this.urls[i];
         };
-        // decode ahead of drawing, but never let a stalled decode (background tabs) block the queue
-        img.onload = () => { if (img.decode) img.decode().catch(() => {}); fin(true); };
-        img.onerror = () => fin(false);
-        img.src = this.urls[i];
+        for (let k = 0; k < conc; k++) pump();
       };
-      for (let k = 0; k < conc; k++) pump();
+      probe.onerror = () => {
+        this.hasMedia = false;
+        const start = performance.now();
+        const dur = 360;
+        const tick = (now) => {
+          const r = clamp((now - start) / dur);
+          if (onTick) onTick(r);
+          if (r < 1) requestAnimationFrame(tick);
+          else if (!gateDone) { gateDone = true; resolveGate(); }
+        };
+        requestAnimationFrame(tick);
+      };
+      probe.src = this.urls[0];
       return gateP;
     }
     has(i) { return this.ok[i] === 1; }
     get(i) {
+      if (!this.hasMedia) return null;
       i = clamp(Math.round(i), 0, this.count - 1);
       if (this.ok[i]) return this.imgs[i];
       for (let d = 1; d < this.count; d++) {
@@ -97,17 +123,138 @@
   }
 
   function drawCover(ctx, img, w, h, ax, ay) {
-    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
     const s = Math.max(w / iw, h / ih);
     const dw = iw * s, dh = ih * s;
     ctx.drawImage(img, (w - dw) * ax, (h - dh) * ay, dw, dh);
   }
 
-  // Draws a fractional frame: frame n, then frame n+1 on top at the leftover alpha
+  // Procedural coding visuals used when optional WebP frame sequences aren't provided
+  const CODE_TOKENS = [
+    'const', 'async', 'await', 'fn()', '0x7F', '=>', 'impl', 'struct',
+    'SELECT', 'JOIN', 'gRPC', 'EOF', '200 OK', 'git', 'defer', 'chan',
+    'docker', 'k8s', 'wasm', 'p99', 'AST', 'mutex', 'spawn', 'diff()',
+  ];
+  const codeCols = Array.from({ length: 18 }, (_, i) => ({
+    x: (i + 0.5) / 18,
+    speed: 0.7 + ((i * 37) % 11) * 0.12,
+    offset: ((i * 53) % 19) / 19,
+    hue: i % 3 === 0 ? '#38bdf8' : i % 3 === 1 ? '#34d399' : '#a78bfa',
+  }));
+
+  function drawProceduralFall(ctx, w, h, p, t) {
+    ctx.fillStyle = '#05070a';
+    ctx.fillRect(0, 0, w, h);
+
+    // Central luminous compiler shaft
+    const shaftW = w * lerp(0.36, 0.72, sstep(0.35, 0.85, p));
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.44, 8, w * 0.5, h * 0.44, Math.max(shaftW, h * 0.55));
+    if (p < 0.47) {
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+      grad.addColorStop(0.5, 'rgba(167, 139, 250, 0.10)');
+      grad.addColorStop(1, 'rgba(5, 7, 10, 0)');
+    } else if (p < 0.66) {
+      grad.addColorStop(0, 'rgba(52, 211, 153, 0.32)');
+      grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.12)');
+      grad.addColorStop(1, 'rgba(5, 7, 10, 0)');
+    } else {
+      grad.addColorStop(0, 'rgba(167, 139, 250, 0.32)');
+      grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+      grad.addColorStop(1, 'rgba(5, 7, 10, 0)');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle terminal grid
+    ctx.strokeStyle = 'rgba(230, 237, 243, 0.045)';
+    ctx.lineWidth = 1;
+    const step = Math.max(28, Math.round(w / 14));
+    const scrollShift = (p * 900) % step;
+    ctx.beginPath();
+    for (let x = 0; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = -scrollShift; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+
+    // Cascading monospace code tokens driven by scroll + subtle idle drift
+    const fontSize = Math.max(11, Math.round(w * 0.021));
+    ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
+    ctx.textAlign = 'center';
+    const drive = p * 9 + t * 0.08;
+    for (let c = 0; c < codeCols.length; c++) {
+      const col = codeCols[c];
+      const cx = col.x * w;
+      for (let r = 0; r < 10; r++) {
+        const ry = fract(col.offset + r / 10 + drive * col.speed * 0.16);
+        const y = ry * (h + 80) - 40;
+        const distCenter = 1 - Math.min(1, Math.abs(col.x - 0.5) * 2.1);
+        const alpha = (0.08 + distCenter * 0.28) * Math.sin(ry * Math.PI);
+        ctx.fillStyle = col.hue;
+        ctx.globalAlpha = clamp(alpha, 0, 0.45);
+        const tok = CODE_TOKENS[(c * 5 + r * 3) % CODE_TOKENS.length];
+        ctx.fillText(tok, cx, y);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Telemetry waveform ring / core
+    const cy = h * 0.48;
+    const radius = Math.min(w, h) * lerp(0.14, 0.26, sstep(0.6, 0.9, p));
+    ctx.strokeStyle = p > 0.6 ? 'rgba(52, 211, 153, 0.5)' : 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let a = 0; a <= Math.PI * 2 + 0.08; a += 0.08) {
+      const wave = Math.sin(a * 6 + p * 26 + t * 2) * (6 + Math.abs(S.vel) * 0.18);
+      const rx = w * 0.5 + Math.cos(a) * (radius + wave);
+      const ry = cy + Math.sin(a) * (radius + wave);
+      if (a === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    }
+    ctx.stroke();
+  }
+
+  function drawProceduralPortal(ctx, w, h, p, t) {
+    ctx.fillStyle = '#05070a';
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.44;
+    const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.65);
+    glow.addColorStop(0, `rgba(56, 189, 248, ${0.15 + p * 0.28})`);
+    glow.addColorStop(0.45, `rgba(52, 211, 153, ${0.06 + p * 0.12})`);
+    glow.addColorStop(1, 'rgba(5, 7, 10, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Perspective data horizon lines converging into the deployment portal
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.lineWidth = 1;
+    const rays = 16;
+    ctx.beginPath();
+    for (let i = 0; i < rays; i++) {
+      const ang = (i / rays) * Math.PI * 2 + p * 0.35;
+      ctx.moveTo(cx + Math.cos(ang) * 24, cy + Math.sin(ang) * 24);
+      ctx.lineTo(cx + Math.cos(ang) * w, cy + Math.sin(ang) * h);
+    }
+    ctx.stroke();
+
+    // Concentric terminal frames advancing with scroll
+    for (let k = 0; k < 7; k++) {
+      const z = fract(k / 7 + p * 1.8 + t * 0.02);
+      const rw = lerp(32, w * 1.15, z * z);
+      const rh = lerp(24, h * 1.15, z * z);
+      ctx.strokeStyle = k % 2 === 0 ? `rgba(56, 189, 248, ${z * 0.35})` : `rgba(52, 211, 153, ${z * 0.28})`;
+      ctx.strokeRect(cx - rw / 2, cy - rh / 2, rw, rh);
+    }
+  }
+
+  // Draws a fractional frame: frame n, then frame n+1 on top at the leftover alpha,
+  // or falls back to the procedural developer canvas if media is absent.
   class Film {
-    constructor(canvas, seq, ax, ay, maxDpr) {
+    constructor(canvas, seq, ax, ay, maxDpr, fallbackFn) {
       this.c = canvas; this.ctx = canvas.getContext('2d', { alpha: false });
       this.seq = seq; this.ax = ax; this.ay = ay; this.maxDpr = maxDpr; this.key = '';
+      this.fallbackFn = fallbackFn;
     }
     resize() {
       const r = this.c.getBoundingClientRect();
@@ -116,8 +263,12 @@
       this.c.height = Math.max(2, Math.round(r.height * d));
       this.key = '';
     }
-    render(f) {
+    render(f, progress = 0) {
       const { seq, ctx, c } = this;
+      if (!seq.hasMedia) {
+        if (this.fallbackFn) this.fallbackFn(ctx, c.width, c.height, progress, S.t);
+        return c;
+      }
       const i0 = Math.floor(f), fr = f - i0;
       const a = seq.get(i0);
       if (!a) return null;
@@ -139,16 +290,19 @@
 
   // Tiny blurred copy of the current frame stretched behind everything
   class Ambient {
-    constructor(canvas) { this.c = canvas; this.ctx = canvas.getContext('2d'); this.img = null; }
+    constructor(canvas) { this.c = canvas; this.ctx = canvas.getContext('2d'); this.img = null; this.tick = 0; }
     resize() { this.c.width = 72; this.c.height = Math.max(2, Math.round(72 * S.H / S.W)); this.img = null; }
     draw(img) {
-      if (!img || img === this.img) return;
+      if (!img) return;
+      if (img instanceof HTMLCanvasElement) {
+        this.tick++;
+        if (this.tick % 2 !== 0) return;
+      } else if (img === this.img) return;
       this.img = img;
       const { ctx, c } = this;
       ctx.filter = 'blur(3px)';
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = '#05070a';
       ctx.fillRect(0, 0, c.width, c.height);
-      // scale the frame up so its golden core spreads to the screen edges
       const s = 1.6;
       ctx.save();
       ctx.translate(c.width / 2, c.height / 2);
@@ -162,13 +316,13 @@
 
   const fall = new Seq('assets/fall', FALL_N);
   const portal = new Seq('assets/portal', PORTAL_N);
-  const filmFall = new Film($('#filmCanvas'), fall, 0.5, 0.5, 1.75);
-  const filmPortal = new Film($('#portalCanvas'), portal, 0.5, 0.45, 1.5);
+  const filmFall = new Film($('#filmCanvas'), fall, 0.5, 0.5, 1.75, drawProceduralFall);
+  const filmPortal = new Film($('#portalCanvas'), portal, 0.5, 0.45, 1.5, drawProceduralPortal);
   const ambient = new Ambient($('#ambient'));
 
   // ---------- story timeline (in story progress 0..1) ----------
-  const CUT = 0.47;     // hard cut from the shaft to the crowd, hidden in the flash
-  const SHOCK = 0.585;  // fire ring leaves the figure
+  const CUT = 0.47;     // hard cut from init/compile into tech debt, hidden in the flash
+  const SHOCK = 0.585;  // refactor shockwave clears legacy noise
   const FRAME_KEYS = [[0, 0], [0.42, 205], [CUT, 217], [0.58, 270], [0.67, 312], [0.86, 464], [1, 464]];
   const frameAt = (p) => {
     for (let i = 1; i < FRAME_KEYS.length; i++) {
@@ -178,44 +332,44 @@
     return FALL_N - 1;
   };
 
-  // ---------- 3D type world ----------
+  // ---------- 3D coding type world ----------
   const WORLD = {
     fall: {
       back: [
-        ['Freefall', 'xl ghost'], ['trust the drop', 'serif'], ['Art direction', 'tag'], ['Let go', 'xl'],
-        ['the floor is a rumour', 'serif molten'], ['Gravity', 'l ghost molten'], ['Brand identity', 'tag'],
-        ['No net', 'xl molten'], ['deadline: yesterday', 'serif'], ['Motion design', 'tag'], ['Light', 'l ghost'],
+        ['git push', 'xl ghost'], ['compile & ship', 'mono'], ['TypeScript', 'tag'], ['Zero downtime', 'xl'],
+        ['stack trace: line 1', 'mono molten'], ['Distributed', 'l ghost molten'], ['Rust · Go · Node', 'tag'],
+        ['Clean APIs', 'xl molten'], ['shipped before standup', 'mono'], ['Systems design', 'tag'], ['Async', 'l ghost'],
       ],
-      front: [['Fall', 'xxl ghost'], ['Deeper', 'xxl ghost']],
+      front: [['Build', 'xxl ghost'], ['Deploy', 'xxl ghost']],
     },
     crowd: {
       back: [
-        ['make the logo bigger', 'serif ash'], ['Noise', 'xl ghost ash'], ['can it pop more?', 'serif ash'],
-        ['like theirs, but cheaper', 'serif ash'], ['Same', 'l ash'], ["we've always done it this way", 'serif ash'], ['safe', 'm ash'],
-        ['by friday?', 'serif ash'], ['Echo', 'l ghost ash'], ['does it have to be weird?', 'serif ash'], ['more blue', 'm ash'],
+        ['just use a spreadsheet', 'mono ash'], ['Tech Debt', 'xl ghost ash'], ['works on my machine', 'mono ash'],
+        ['rewrite it by friday?', 'mono ash'], ['Legacy', 'l ash'], ["don't touch that module", 'mono ash'], ['hotfix', 'm ash'],
+        ['deploy on friday', 'mono ash'], ['Merge Conflict', 'l ghost ash'], ['needs more microservices', 'mono ash'], ['TODO: fix later', 'm ash'],
       ],
       front: [['Noise', 'xxl ghost']],
     },
     rise: {
       back: [
-        ['Stand up', 'xl ghost ember'], ['one of one', 'serif'], ['Glow', 'xl molten'], ['still burning', 'serif molten'],
-        ['Original', 'l ghost'], ['louder than the room', 'serif'], ['Unmistakable', 'l ember'],
+        ['Refactor', 'xl ghost ember'], ['zero regressions', 'mono'], ['Ship it', 'xl molten'], ['all tests passing', 'mono molten'],
+        ['Production', 'l ghost'], ['sub-10ms latency', 'mono'], ['Resilient', 'l ember'],
       ],
       front: [],
     },
   };
   const LINES = [
-    ['Every idea begins as a fall.', 0.035, 0.17, -0.1],
-    ['No net, no brief. Just gravity and instinct.', 0.13, 0.27, 0.12],
-    ['You learn the shape of things on the way down.', 0.24, 0.38, -0.08],
-    ['Then the light gets louder.', 0.34, 0.47, 0.06],
-    ['And you land in the noise.', 0.485, 0.6, 0],
-    ['The noise clears. Something is still glowing.', 0.62, 0.74, 0],
-    ['Design is whatever is left standing.', 0.765, 0.88, 0],
+    ['Every system starts as an empty file.', 0.035, 0.17, -0.1],
+    ['No boilerplate, no bloat. Just logic and architecture.', 0.13, 0.27, 0.12],
+    ['You profile the bottlenecks on the way down.', 0.24, 0.38, -0.08],
+    ['Then production traffic spikes.', 0.34, 0.47, 0.06],
+    ['And you land in the legacy noise.', 0.485, 0.6, 0],
+    ['The logs clear. One clean service stays standing.', 0.62, 0.74, 0],
+    ['Great software is whatever holds under load.', 0.765, 0.88, 0],
   ];
   const CTAS = [
-    ['See the work', 'work', 'fall', -0.3], ['Start a project', 'contact', 'fall', 0.32],
-    ['See the work', 'work', 'rise', 0.3], ['Start a project', 'contact', 'rise', -0.28],
+    ['Inspect projects', 'work', 'fall', -0.3], ['Start a build', 'contact', 'fall', 0.32],
+    ['Inspect projects', 'work', 'rise', 0.3], ['Start a build', 'contact', 'rise', -0.28],
   ];
 
   const P = 900; // must match .world perspective
@@ -251,7 +405,6 @@
           ry: Math.round((rand() * 22 + 6) * -side),
         });
       });
-      // big outlined words that rush past the lens, mostly off the figure
       def.front.forEach(([text, kind], i, arr) => {
         makeItem(front, text, kind, {
           set, loop: true, depth: 0,
@@ -278,6 +431,7 @@
     const { W, H } = S;
     const stretch = 1 + Math.min(Math.abs(S.vel), 70) * 0.004;
     const skew = clamp(S.vel * 0.05, -5, 5);
+    const depthShrink = lerp(1, 0.84, p);
     for (const it of items) {
       let a = alpha[it.set] || 0;
       let t;
@@ -288,7 +442,6 @@
       let z = it.z + lerp(it.zIn, it.zOut, t);
       let xs = it.xs, rz = 0;
       if (it.set === 'crowd' && shockT > 0) {
-        // the fire ring blows the crowd's voices out of frame
         const dir = xs >= 0 ? 1 : -1;
         const e = easeOut(shockT);
         xs += dir * (0.35 + Math.abs(xs)) * e * 1.2;
@@ -308,7 +461,7 @@
       const rx = lerp(-16, 34, t);
       it.el.style.opacity = f2(a);
       it.el.style.transform =
-        `translate3d(${f1(x)}px,${f1(y)}px,${f1(z)}px) rotateX(${f2(rx)}deg) rotateY(${it.ry}deg) rotateZ(${f2(rz)}deg) skewY(${f2(skew)}deg) scaleY(${stretch.toFixed(3)})`;
+        `translate3d(${f1(x)}px,${f1(y)}px,${f1(z)}px) rotateX(${f2(rx)}deg) rotateY(${it.ry}deg) rotateZ(${f2(rz)}deg) skewY(${f2(skew)}deg) scale(${depthShrink.toFixed(3)}, ${(stretch * depthShrink).toFixed(3)})`;
     }
   }
 
@@ -349,10 +502,10 @@
   const layout = {};
   let baseFeather = 18;
 
-  // ---------- arches for the portal tunnel ----------
+  // ---------- arches for the deployment tunnel ----------
   const arches = [];
   (() => {
-    const words = ['step through', '', 'this way', '', 'come in', '', 'step through', '', 'almost there', ''];
+    const words = ['ssh prod', '', 'git commit', '', 'npm run build', '', 'docker up', '', '200 OK', ''];
     words.forEach((w) => {
       const el = document.createElement('div');
       el.className = 'arch';
@@ -387,12 +540,19 @@
     return { track, dir: +row.dataset.dir, x: 0, half: 0 };
   });
 
-  // ---------- services preview ----------
+  // ---------- services code card preview ----------
   const svcPreview = $('.svc-preview');
-  const svcImg = $('img', svcPreview);
-  const pv = { x: S.W / 2, y: S.H / 2, on: false, s: 0.6 };
+  const svcPreviewTag = $('#svcPreviewTag');
+  const svcPreviewCode = $('#svcPreviewCode');
+  const pv = { x: S.W / 2, y: S.H / 2, on: false, s: 0.7 };
   $$('.svc').forEach((li) => {
-    li.addEventListener('mouseenter', () => { svcImg.src = li.dataset.img; pv.on = true; svcPreview.classList.add('is-on'); Sound.tick(); });
+    li.addEventListener('mouseenter', () => {
+      if (svcPreviewTag) svcPreviewTag.textContent = li.dataset.tag || 'CODE';
+      if (svcPreviewCode) svcPreviewCode.textContent = li.dataset.code || '';
+      pv.on = true;
+      svcPreview.classList.add('is-on');
+      Sound.tick();
+    });
   });
   $('.svc-list').addEventListener('mouseleave', () => { pv.on = false; svcPreview.classList.remove('is-on'); });
 
@@ -414,13 +574,13 @@
       tl.el.style.height = f1(w / tl.ar) + 'px';
     });
 
-    // the fire ring sits where the figure lands in the crowd shot (43% down the frame)
+    // the shockwave sits near the center of the telemetry stage
     const fw = Math.min(S.W, S.H * 0.72), fh = S.H;
     const sc = Math.max(fw / 720, fh / 1280);
     const dh = 1280 * sc;
     shock.style.top = f1((fh - dh) / 2 + 0.43 * dh) + 'px';
 
-    // the portal's centre in the walk-out shot
+    // the portal's centre
     const ps = Math.max(S.W / 1600, S.H / 900);
     const pdh = 900 * ps;
     tunnelCam.style.top = f1((S.H - pdh) * 0.45 + 0.44 * pdh) + 'px';
@@ -435,15 +595,12 @@
     const p = clamp((S.y - L.top) / (L.h - S.H));
     const { W, H } = S;
 
-    // film + ambient
-    const img = filmFall.render(frameAt(p));
+    const img = filmFall.render(frameAt(p), p);
     if (img) ambient.draw(img);
 
-    // camera follows the pointer
     const camT = `rotateX(${f2(-S.smy * 7)}deg) rotateY(${f2(S.smx * 10)}deg)`;
     for (const c of cams) c.style.transform = camT;
 
-    // the type world
     const travel = (S.y - L.top) / H * 0.2 + S.t * 0.004;
     const shockT = norm(p, SHOCK, 0.64);
     const alpha = {
@@ -456,13 +613,13 @@
     };
     placeWorld(p, travel, alpha, shockT);
 
-    // hero tips backwards into the shaft
+    // hero tips backwards into the terminal shaft
     const he = sstep(0, 0.05, p);
     hero.style.transform = `perspective(900px) translate3d(0,${f1(-he * 26)}vh,${f1(-he * 700)}px) rotateX(${f1(he * 48)}deg)`;
     hero.style.opacity = f2(1 - sstep(0.012, 0.05, p));
     hero.style.visibility = p > 0.06 ? 'hidden' : 'visible';
 
-    // impact flash at the cut
+    // build flash at the cut
     const fl = bell(p, 0.435, CUT, 0.51);
     flash.style.opacity = f2(fl);
     if (fl > 0) {
@@ -472,7 +629,7 @@
         ? `translate(${f1((Math.random() - 0.5) * 18 * fl)}px,${f1((Math.random() - 0.5) * 18 * fl)}px)` : '';
     } else if (stageInner.style.transform) stageInner.style.transform = '';
 
-    // fire ring shockwave
+    // refactor shockwave
     flashEmber.style.opacity = f2(bell(p, SHOCK - 0.004, SHOCK + 0.01, 0.625) * 0.42);
     if (shockT > 0 && shockT < 1) {
       const e = easeOut(shockT);
@@ -480,7 +637,7 @@
       shock.style.transform = `scale(${f2(lerp(0.12, 7.5, e))}, ${f2(lerp(0.12, 7.5, e) * 0.5)})`;
     } else shock.style.opacity = '0';
 
-    // R I S E assembles out of the depth, then tips back and away
+    // C O D E assembles out of the depth, then tips back and away
     const rq = norm(p, 0.685, 0.8), ex = sstep(0.815, 0.865, p);
     riseEls.forEach((el, i) => {
       const lt = easeOut(norm(rq, i * 0.1, i * 0.1 + 0.6));
@@ -492,7 +649,7 @@
       el.style.opacity = f2(lt * (1 - ex));
     });
 
-    // index: the film shrinks into one tile among the work
+    // index: the code canvas shrinks into one tile among the project cards
     const iq = easeInOut(norm(p, 0.86, 0.97));
     const drift = norm(p, 0.975, 1);
     filmEl.style.transform = `translateX(-50%) translate3d(${f1(S.smx * -14 * iq)}px,${f1(-drift * H * 0.08)}px,0) scale(${(lerp(1, 0.36, iq)).toFixed(4)})`;
@@ -536,7 +693,7 @@
     Sound.boom(power);
   }
 
-  // ---------- work: stacked screens that slide in and recede backwards ----------
+  // ---------- work: stacked project screens ----------
   function updateWork() {
     const L = layout.work;
     if (S.y + S.H < L.top || S.y > L.top + L.h) return;
@@ -565,7 +722,8 @@
       sc.el.style.setProperty('--dim', f2(dim));
       const local = clamp((d + 1) / 2.4);
       sc.title.style.transform = `translate3d(${f2(lerp(4, -42, local))}%,0,0) skewX(${f2(clamp(-S.vel * 0.12, -12, 12))}deg)`;
-      sc.face.style.transform = `rotate(${f1(S.y * 0.09 + i * 50)}deg)`;
+      // Keep the inner code snippet upright with a subtle tilt while the outer tech ring orbits
+      sc.face.style.transform = `rotate(${f1(Math.sin(S.y * 0.002 + i) * 3.5)}deg)`;
       sc.ring.style.transform = `rotate(${f1(-S.y * 0.05)}deg)`;
     });
   }
@@ -583,7 +741,7 @@
     }
   }
 
-  // ---------- marquee: speeds up and flips with your scroll ----------
+  // ---------- marquee ----------
   let marqueeDir = 1;
   function updateMarquee(dt) {
     if (Math.abs(S.vel) > 0.5) marqueeDir = S.vel > 0 ? 1 : -1;
@@ -605,24 +763,22 @@
     const px = pv.x;
     pv.x = lerp(pv.x, S.cx, 0.14);
     pv.y = lerp(pv.y, S.cy, 0.14);
-    pv.s = lerp(pv.s, pv.on ? 1 : 0.6, 0.12);
-    const rot = clamp((pv.x - px) * 0.6, -14, 14);
+    pv.s = lerp(pv.s, pv.on ? 1 : 0.7, 0.12);
+    const rot = clamp((pv.x - px) * 0.45, -10, 10);
     const w = svcPreview.offsetWidth, h = svcPreview.offsetHeight;
     svcPreview.style.transform = `translate3d(${f1(pv.x - w / 2)}px,${f1(pv.y - h / 2)}px,0) rotate(${f2(rot)}deg) scale(${f2(pv.s)})`;
   }
 
-  // ---------- portal: he walks out, the tunnel flies past you ----------
+  // ---------- portal ----------
   function updatePortal() {
     const L = layout.portal;
     if (S.y + S.H < L.top || S.y > L.top + L.h) { S.portalOpen = 0; return; }
     const w = clamp((S.y - L.top) / (L.h - S.H));
-    filmPortal.render(norm(w, 0.02, 0.76) * (PORTAL_N - 1));
+    filmPortal.render(norm(w, 0.02, 0.76) * (PORTAL_N - 1), w);
 
     const push = sstep(0.76, 1, w);
     portalCanvas.style.transform = `scale(${(1 + push * 0.32).toFixed(4)}) translate3d(${f1(S.smx * -10)}px,${f1(S.smy * -8)}px,0)`;
 
-    // the tunnel shows while the door opens, steps aside while he walks out,
-    // then returns and speeds up as you push through the door yourself
     const open = Math.max(sstep(0.1, 0.24, w) * (1 - sstep(0.4, 0.52, w)), sstep(0.78, 0.9, w));
     S.portalOpen = Math.max(open, sstep(0.1, 0.3, w) * (1 - sstep(0.9, 1, w)));
     const rush = w * 2.4 + push * 3;
@@ -647,8 +803,8 @@
     portalCta.classList.toggle('is-live', c > 0.5);
   }
 
-  // ---------- HUD ----------
-  const CHAPTERS = ['The leap', 'Impact', 'The noise', 'Rise', 'Index', 'Selected work', 'About', 'Services', 'The portal', 'Contact'];
+  // ---------- HUD + progressive scroll font scale ----------
+  const CHAPTERS = ['Init', 'Build', 'Tech debt', 'Code', 'Projects', 'Selected code', 'About', 'Stack', 'Deploy', 'Contact'];
   const hudState = { ch: -1, read: '', bar: -1 };
   const fmtAlt = (v) => Math.round(v).toLocaleString('en-US').replace(/,/g, ' ');
   function updateHud() {
@@ -668,14 +824,22 @@
       hudNum.textContent = String(ch + 1).padStart(2, '0');
       hudName.textContent = CHAPTERS[ch];
     }
-    const total = document.documentElement.scrollHeight - S.H;
+    const total = Math.max(1, document.documentElement.scrollHeight - S.H);
     const pct = clamp(S.y / total);
+
+    // Subtly reduce display typography scale as the visitor scrolls deeper
+    const fScale = lerp(1, 0.82, pct);
+    if (Math.abs(fScale - S.fontScale) >= 0.002) {
+      S.fontScale = fScale;
+      html.style.setProperty('--scroll-font-scale', fScale.toFixed(3));
+    }
+
     let read;
-    if (ch <= 1) read = `Altitude ${fmtAlt(lerp(12400, 0, clamp(p / CUT)))} m`;
-    else if (ch <= 3) read = 'Ground level';
-    else if (ch === 4) read = 'Index of work';
-    else if (ch === 5) read = `Case ${(S.workCase || 0) + 1} of 4`;
-    else read = `${Math.round(pct * 100)}% down`;
+    if (ch <= 1) read = `Stack ${fmtAlt(lerp(12400, 0, clamp(p / CUT)))} kb`;
+    else if (ch <= 3) read = 'Runtime';
+    else if (ch === 4) read = 'Repo index';
+    else if (ch === 5) read = `Repo ${(S.workCase || 0) + 1} of 4`;
+    else read = `${Math.round(pct * 100)}% scrolled`;
     if (read !== hudState.read) { hudState.read = read; hudRead.textContent = read; }
     const b = Math.round(pct * 1000);
     if (b !== hudState.bar) { hudState.bar = b; hudBar.style.transform = `scaleX(${b / 1000})`; }
@@ -722,7 +886,7 @@
     });
   }
 
-  // ---------- sound: synthesised, so it can follow your scroll ----------
+  // ---------- sound: synthesised, follows scroll ----------
   const Sound = {
     ctx: null, on: false,
     init() {
@@ -767,7 +931,7 @@
       }
       const btn = $('#soundBtn');
       btn.setAttribute('aria-pressed', String(on));
-      $('span', btn).textContent = on ? 'Sound on' : 'Sound off';
+      $('span', btn).textContent = on ? 'Audio on' : 'Audio off';
       html.classList.toggle('sound-on', on);
     },
     update() {
@@ -838,13 +1002,13 @@
     })
     : null;
   if (lenis) lenis.stop();
-  // handy from the console: freefall.jump('work'), freefall.step() renders one frame
   window.freefall = { lenis, jump: (key) => jump(key), step: () => step(performance.now()) };
 
   // ---------- navigation ----------
   const menu = $('#menu');
   const menuBtn = $('#menuBtn');
-  const menuImg = $('.menu-preview img');
+  const menuPreviewTag = $('#menuPreviewTag');
+  const menuPreviewCode = $('#menuPreviewCode');
   function setMenu(open) {
     html.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
@@ -854,7 +1018,10 @@
   }
   menuBtn.addEventListener('click', () => setMenu(!html.classList.contains('menu-open')));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.classList.contains('menu-open')) setMenu(false); });
-  $$('.menu-list a').forEach((a) => a.addEventListener('pointerenter', () => { menuImg.src = a.dataset.img; }));
+  $$('.menu-list a').forEach((a) => a.addEventListener('pointerenter', () => {
+    if (menuPreviewTag) menuPreviewTag.textContent = a.dataset.tag || 'CODE';
+    if (menuPreviewCode) menuPreviewCode.textContent = a.dataset.code || '';
+  }));
 
   function targetY(key) {
     if (key === 'top') return 0;
@@ -898,10 +1065,10 @@
     setTimeout(() => { copyBtn.textContent = 'Copy email'; }, 2200);
   });
 
-  // Lisbon clock
+  // IST clock
   const clock = $('#clock');
   const tick = () => {
-    try { clock.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' }).format(new Date()); }
+    try { clock.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date()); }
     catch { clock.textContent = new Date().toTimeString().slice(0, 5); }
   };
   tick(); setInterval(tick, 15000);
